@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+.vscode/
+index1.html
+style1.css
+script1.js

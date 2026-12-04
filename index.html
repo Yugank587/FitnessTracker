@@ -1,277 +1,1019 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#4169e1">
-  <title>Fitness Tracker</title>
+  <meta name="theme-color" content="#17221d">
+  <meta name="description" content="Track workouts, habits, fitness goals, and progress in one place.">
+  <title>FitTrack — Your Fitness Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("fittrack_theme");
+        if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./style.css">
-
-  <!-- Load Supabase before the Fitness Tracker script -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./script.js" defer></script>
 </head>
 <body>
+  <!-- LOGIN / SIGNUP -->
   <section id="authSection" class="auth-page">
-    <div class="auth-card">
-      <div class="logo">💪</div>
-      <h1>Fitness Tracker</h1>
-      <p class="muted">Build healthier habits, one day at a time.</p>
+    <div class="auth-decoration auth-decoration-one"></div>
+    <div class="auth-decoration auth-decoration-two"></div>
 
-      <div class="auth-tabs">
-        <button type="button" id="loginTab" class="tab active">Login</button>
-        <button type="button" id="signupTab" class="tab">Create Account</button>
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-icon">F</div>
+        <span>fittrack<span class="brand-dot">.</span></span>
       </div>
 
-      <form id="loginForm">
-        <h2>Welcome back!</h2>
+      <div class="auth-intro">
+        <p class="eyebrow">YOUR PERSONAL FITNESS SPACE</p>
+        <h1>Build your<br><span>stronger self.</span></h1>
+        <p>Small steps. Consistent habits. Real progress.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="loginTab" class="auth-tab active">Sign in</button>
+        <button type="button" id="signupTab" class="auth-tab">Create account</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
         <label for="loginEmail">Email address</label>
-        <input id="loginEmail" type="email" autocomplete="email" required>
+        <input id="loginEmail" type="email" placeholder="you@example.com"
+               autocomplete="email" required>
 
         <label for="loginPassword">Password</label>
-        <input id="loginPassword" type="password" autocomplete="current-password" required>
+        <input id="loginPassword" type="password" placeholder="Enter your password"
+               autocomplete="current-password" required>
 
-        <button class="primary full" type="submit">Login</button>
+        <button class="button button-primary button-full" type="submit">
+          Sign in <span aria-hidden="true">→</span>
+        </button>
         <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
-        <p class="switch-text">New here?
-          <button type="button" id="showSignup" class="link-button">Create an account</button>
+
+        <p class="auth-switch">New to FitTrack?
+          <button type="button" id="showSignup" class="text-button">Create an account</button>
         </p>
       </form>
 
-      <form id="signupForm" hidden>
-        <h2>Create your account</h2>
-        <label for="signupName">Username</label>
-        <input id="signupName" type="text" minlength="3" autocomplete="name" required>
+      <form id="signupForm" class="auth-form" hidden>
+        <label for="signupName">Your name</label>
+        <input id="signupName" type="text" minlength="3" placeholder="Your name"
+               autocomplete="name" required>
 
         <label for="signupEmail">Email address</label>
-        <input id="signupEmail" type="email" autocomplete="email" required>
+        <input id="signupEmail" type="email" placeholder="you@example.com"
+               autocomplete="email" required>
 
-        <label for="signupPassword">Password (at least 8 characters)</label>
-        <input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required>
+        <label for="signupPassword">Password</label>
+        <input id="signupPassword" type="password" minlength="8"
+               placeholder="At least 8 characters" autocomplete="new-password" required>
 
         <label for="confirmPassword">Confirm password</label>
-        <input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+        <input id="confirmPassword" type="password" minlength="8"
+               placeholder="Enter your password again" autocomplete="new-password" required>
 
-        <button class="primary full" type="submit">Sign Up</button>
+        <button class="button button-primary button-full" type="submit">
+          Create account <span aria-hidden="true">→</span>
+        </button>
         <p id="signupMessage" class="message" role="status" aria-live="polite"></p>
-        <p class="switch-text">Already registered?
-          <button type="button" id="showLogin" class="link-button">Login</button>
+
+        <p class="auth-switch">Already have an account?
+          <button type="button" id="showLogin" class="text-button">Sign in</button>
         </p>
       </form>
+
+      <div class="auth-local-row">
+        <button type="button" id="continueOfflineBtn" class="button button-secondary button-full">
+          Continue offline (Local mode)
+        </button>
+      </div>
+
+      <p class="auth-footnote"><span class="secure-dot"></span> Your fitness data is saved locally and synced to your account.</p>
     </div>
   </section>
 
-  <main id="dashboardSection" class="app" hidden>
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">💪</div>
-        <div>
-          <h1>Fitness Tracker</h1>
-          <p>Your personal wellness dashboard</p>
+  <!-- APPLICATION -->
+  <main id="dashboardSection" class="app-shell" hidden>
+    <header class="app-navbar">
+      <div class="navbar-inner">
+        <div class="navbar-left">
+          <button id="mobileMenuButton" class="icon-button mobile-menu" type="button" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
+          <a href="#overview" class="brand-link" aria-label="FitTrack home">
+            <span class="brand-icon">F</span>
+            <span class="brand-word">fittrack<span class="brand-dot">.</span></span>
+          </a>
         </div>
-      </div>
-      <div class="user-controls">
-        <span id="welcomeUser">Welcome!</span>
-        <button id="logoutButton" type="button" class="secondary">Logout</button>
+
+        <nav class="top-nav" id="sidebar" aria-label="Main navigation">
+          <button class="nav-link active" type="button" data-page="overview">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <span>Overview</span>
+          </button>
+          <button class="nav-link" type="button" data-page="analytics">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16"/><rect x="6" y="12" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="11" rx="1"/><rect x="16" y="4" width="3" height="14" rx="1"/></svg></span>
+            <span>Analytics</span>
+          </button>
+          <button class="nav-link" type="button" data-page="planner">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+            <span>Planner</span>
+          </button>
+          <button class="nav-link" type="button" data-page="habits">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 12 10 17 19 7"/></svg></span>
+            <span>Habits &amp; Water</span>
+          </button>
+          <button class="nav-link" type="button" data-page="achievements">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 15 9 21 9 16 14 18 20 12 16 6 20 8 14 3 9 9 9 12 3"/></svg></span>
+            <span>Achievements</span>
+          </button>
+          <button class="nav-link" type="button" data-page="about">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="10" x2="12" y2="16"/><circle cx="12" cy="7" r="1" fill="currentColor"/></svg></span>
+            <span>About</span>
+          </button>
+        </nav>
+
+        <div class="navbar-right">
+          <div id="topbarStreakBadge" class="streak-badge" title="Consecutive days reaching a daily goal" aria-live="polite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3c3 4 6 6 6 10a6 6 0 1 1-12 0c0-3 2-5 3-7 1 2 2 2 3-3z"/></svg>
+            <span><strong id="streakBadgeCount">0</strong>d streak</span>
+          </div>
+          <button id="installAppBtn" class="button button-secondary button-small" type="button" hidden>Install</button>
+          <button id="themeToggleBtn" class="icon-button theme-toggle-btn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+          </button>
+          <div class="user-pill">
+            <button id="openProfileSettings" class="avatar avatar-button" type="button" aria-label="Open profile settings" title="Profile settings">
+              <span id="userAvatar">U</span>
+            </button>
+            <button id="openProfileSettingsName" class="user-pill-info profile-name-button" type="button" aria-label="Edit profile and settings">
+              <strong id="sidebarUserName">Athlete</strong>
+              <span id="sidebarUserEmail">Local mode</span>
+            </button>
+            <button id="logoutButton" class="icon-button logout-icon" type="button" aria-label="Sign out" title="Sign out">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
-    <section class="welcome-panel">
-      <div>
-        <p class="eyebrow">YOUR DAILY WELLNESS</p>
-        <h2>Keep moving forward.</h2>
-        <p>Small steps today make a healthier tomorrow.</p>
-      </div>
-      <div class="today-chip">📅 <span id="todayLabel"></span></div>
-    </section>
-
-    <section class="stats-grid">
-      <article class="stat-card blue">
-        <div class="stat-heading"><span>Steps</span><span>👟</span></div>
-        <p class="stat-number"><span id="stepsCount">0</span></p>
-        <p class="stat-caption">Daily movement</p>
-        <button id="addSteps" type="button" class="small-button">+100 steps</button>
-        <div class="manual-entry">
-          <label for="manualSteps">Enter steps manually</label>
-          <div class="inline-entry">
-            <input id="manualSteps" type="number" min="0" max="200000" step="1" placeholder="e.g. 5000">
-            <button id="saveSteps" type="button" class="small-button">Save</button>
+    <div class="main-column">
+      <div class="content-area">
+        <div class="workspace-subbar">
+          <div>
+            <p class="eyebrow" id="pageEyebrow">YOUR PERSONAL FITNESS SPACE</p>
+            <h1 id="pageTitle">Overview</h1>
+          </div>
+          <div class="subbar-meta">
+            <div class="date-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span id="todayLabel"></span>
+            </div>
+            <div class="sync-status" id="syncStatus"><span class="sync-dot"></span> Ready</div>
           </div>
         </div>
-      </article>
+        <!-- OVERVIEW -->
+        <section id="page-overview" class="page active">
+          <div class="hero-panel">
+            <div class="hero-content">
+              <p class="eyebrow hero-eyebrow">DAILY COMMAND CENTER</p>
+              <h2 id="greetingTitle">Let's make today count.</h2>
+              <p>Track movement, hydration, calories, and recovery with precision.</p>
+              <div class="hero-pills">
+                <span class="hero-pill" id="heroGoalPill">0% of daily goals</span>
+                <span class="hero-pill hero-pill-accent" id="heroHabitPill">0 / 5 habits done</span>
+              </div>
+              <div class="hero-cta-row">
+                <button class="button button-primary" type="button" data-go="planner">
+                  Plan a workout
+                </button>
+                <button class="button button-ghost" type="button" data-go="analytics">
+                  Open analytics
+                </button>
+              </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="hero-ring ring-one"></div>
+              <div class="hero-ring ring-two"></div>
+              <div class="hero-pulse-card">
+                <svg viewBox="0 0 120 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 30 24 30 34 12 46 38 58 20 70 30 88 30 98 16 116 30"/></svg>
+                <span>LIVE METRICS</span>
+              </div>
+            </div>
+          </div>
 
-      <article class="stat-card pink">
-        <div class="stat-heading"><span>Heart Rate</span><span>❤️</span></div>
-        <p class="stat-number"><span id="heartRate">—</span> <small>BPM</small></p>
-        <p class="stat-caption">Enter a measured value</p>
-        <div class="inline-entry">
-          <input id="heartRateInput" type="number" min="1" max="250" placeholder="BPM">
-          <button id="saveHeartRate" type="button" class="small-button">Save</button>
-        </div>
-      </article>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">TODAY AT A GLANCE</p>
+              <h2>Your daily stats</h2>
+            </div>
+            <div class="section-actions">
+              <button id="undoTodayBtn" class="button button-secondary button-small" type="button" disabled title="Undo last metric change">
+                Undo
+              </button>
+              <button id="resetTodayBtn" class="button button-secondary button-small danger-outline" type="button" title="Reset today's stats">
+                Reset today
+              </button>
+              <button class="button button-secondary button-small" type="button" data-go="analytics">
+                View analytics
+              </button>
+            </div>
+          </div>
 
-      <article class="stat-card orange">
-        <div class="stat-heading"><span>Calories</span><span>🔥</span></div>
-        <p class="stat-number"><span id="caloriesCount">0</span> <small>kcal</small></p>
-        <p class="stat-caption">Estimate from steps and body weight, or enter calories manually.</p>
-        <label for="bodyWeight" class="compact-label">Body weight (kg)</label>
-        <div class="inline-entry">
-          <input id="bodyWeight" type="number" min="20" max="300" step="0.1" placeholder="e.g. 70">
-          <button id="saveWeight" type="button" class="small-button">Save weight</button>
-        </div>
-        <p id="calorieEstimateMessage" class="estimate-message" role="status">Save your weight to estimate calories from steps.</p>
-        <label for="caloriesInput" class="compact-label">Calories burned (kcal) — manual entry</label>
-        <div class="inline-entry">
-          <input id="caloriesInput" type="number" min="0" max="100000" step="1" placeholder="kcal">
-          <button id="saveCalories" type="button" class="small-button">Save</button>
-        </div>
-      </article>
+          <div class="stats-grid">
+            <article class="stat-card accent-steps">
+              <div class="stat-topline">
+                <span class="stat-icon icon-lime" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6-1.87 0-2.5 1.8-2.5 3.5 0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>
+                </span>
+                <span class="stat-label">Steps</span>
+                <span class="stat-tag">DAILY</span>
+              </div>
+              <div class="stat-hero-row">
+                <div>
+                  <p class="stat-number"><span id="stepsCount" aria-live="polite">0</span><span class="stat-unit">steps</span></p>
+                  <p class="stat-submetric" id="stepsDistance" aria-live="polite">0.00 km · 0.00 mi</p>
+                </div>
+                <div class="progress-ring" aria-hidden="true">
+                  <svg viewBox="0 0 56 56">
+                    <circle class="ring-track" cx="28" cy="28" r="22"/>
+                    <circle id="stepsRingCircle" class="ring-fill ring-steps" cx="28" cy="28" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"/>
+                  </svg>
+                  <span id="stepsRingText" class="ring-label">0%</span>
+                </div>
+              </div>
+              <div id="stepProgress" class="mini-progress" role="progressbar" aria-label="Daily steps progress" aria-valuemin="0" aria-valuemax="8000" aria-valuenow="0"><span id="stepsMiniBar"></span></div>
+              <p class="stat-foot"><span id="stepsGoalPercent">0%</span> of <span id="stepsGoalValue">8,000</span> goal</p>
+              <div class="chip-row" role="group" aria-label="Quick add steps">
+                <button type="button" class="quick-chip" data-add-steps="100">+100</button>
+                <button type="button" class="quick-chip" data-add-steps="500">+500</button>
+                <button type="button" class="quick-chip" data-add-steps="1000">+1,000</button>
+                <button type="button" class="quick-chip" data-add-steps="2500">+2,500</button>
+              </div>
+              <form id="stepsForm" class="quick-edit" novalidate>
+                <input id="manualSteps" type="number" min="0" max="200000" step="1"
+                       aria-label="Custom step count" placeholder="Set steps">
+                <button id="saveSteps" type="submit" class="small-action">Save</button>
+              </form>
+              <p id="stepsError" class="field-error" role="alert" hidden></p>
+            </article>
 
-      <article class="stat-card cyan">
-        <div class="stat-heading"><span>Water Intake</span><span>💧</span></div>
-        <p class="stat-number"><span id="waterCount">0</span> <small>ml</small></p>
-        <p class="stat-caption">Stay hydrated throughout the day</p>
-        <button id="addWater" type="button" class="small-button">+250 ml</button>
-      </article>
-    </section>
+            <article class="stat-card accent-water">
+              <div class="stat-topline">
+                <span class="stat-icon icon-blue" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                </span>
+                <span class="stat-label">Water</span>
+                <button id="toggleWaterGoalEdit" type="button" class="stat-tag-btn" title="Edit daily water goal">
+                  Goal: <span id="waterGoalChip">2,500</span> ml
+                </button>
+              </div>
+              <div class="stat-hero-row">
+                <div>
+                  <p class="stat-number"><span id="waterCount" aria-live="polite">0</span><span class="stat-unit">ml</span></p>
+                  <p class="stat-submetric" id="waterRemaining" aria-live="polite">2,500 ml left</p>
+                </div>
+                <div class="progress-ring" aria-hidden="true">
+                  <svg viewBox="0 0 56 56">
+                    <circle class="ring-track" cx="28" cy="28" r="22"/>
+                    <circle id="waterRingCircle" class="ring-fill ring-water" cx="28" cy="28" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"/>
+                  </svg>
+                  <span id="waterRingText" class="ring-label">0%</span>
+                </div>
+              </div>
+              <div id="waterProgress" class="mini-progress progress-water" role="progressbar" aria-label="Daily water progress" aria-valuemin="0" aria-valuemax="2500" aria-valuenow="0"><span id="waterMiniBar"></span></div>
+              <p class="stat-foot"><span id="waterGoalPercent">0%</span> of daily goal</p>
+              <form id="waterGoalInlineForm" class="inline-goal-form" hidden novalidate>
+                <input id="waterGoalQuickInput" type="number" min="250" max="10000" step="50" aria-label="Daily water goal in ml" placeholder="Goal (ml)">
+                <button type="submit" class="small-action">Set goal</button>
+              </form>
+              <div class="chip-row" role="group" aria-label="Quick adjust water">
+                <button id="addWater" type="button" class="quick-chip">+250 ml</button>
+                <button id="addWater500" type="button" class="quick-chip">+500 ml</button>
+                <button id="removeWater" type="button" class="quick-chip chip-muted">−250 ml</button>
+              </div>
+              <form id="waterForm" class="quick-edit water-custom-entry" novalidate>
+                <input id="waterAmount" type="number" min="1" max="100000" step="1"
+                       inputmode="numeric" aria-label="Custom water amount in millilitres"
+                       placeholder="Custom (ml)">
+                <button id="addCustomWater" type="submit" class="small-action">Add</button>
+                <button id="removeCustomWater" type="button" class="small-action">Remove</button>
+              </form>
+              <p id="waterError" class="field-error" role="alert" hidden></p>
+            </article>
 
-    <section class="panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">PERSONAL TARGETS</p>
-          <h2>My Daily Goals</h2>
-        </div>
-        <span class="pill">Customizable</span>
-      </div>
-      <div class="goal-grid">
-        <article class="goal-card">
-          <div class="goal-title"><span>👟 Steps</span><span id="stepsGoalPercent">0%</span></div>
-          <p><strong id="stepsGoalProgress">0 / 8000</strong> steps</p>
-          <progress id="stepsGoalBar" max="8000" value="0"></progress>
-          <label for="goalSteps">Daily step goal</label>
-          <input id="goalSteps" type="number" min="1" value="8000">
-        </article>
-        <article class="goal-card">
-          <div class="goal-title"><span>💧 Water</span><span id="waterGoalPercent">0%</span></div>
-          <p><strong id="waterGoalProgress">0 / 2000</strong> ml</p>
-          <progress id="waterGoalBar" max="2000" value="0"></progress>
-          <label for="goalWater">Daily water goal (ml)</label>
-          <input id="goalWater" type="number" min="1" value="2000">
-        </article>
-        <article class="goal-card">
-          <div class="goal-title"><span>🔥 Calories</span><span id="caloriesGoalPercent">0%</span></div>
-          <p><strong id="caloriesGoalProgress">0 / 500</strong> kcal</p>
-          <progress id="caloriesGoalBar" max="500" value="0"></progress>
-          <label for="goalCalories">Daily calorie goal</label>
-          <input id="goalCalories" type="number" min="1" value="500">
-        </article>
-      </div>
-      <div class="button-row">
-        <button id="saveFitnessGoals" type="button" class="primary">Save Goals</button>
-        <span id="goalsMessage" class="message" role="status"></span>
-      </div>
-    </section>
+            <article class="stat-card accent-calories">
+              <div class="stat-topline">
+                <span class="stat-icon icon-orange" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 3 5 14 12 14 11 21 19 10 12 10 13 3"/></svg>
+                </span>
+                <span class="stat-label">Calories</span>
+                <span class="stat-tag">LOGGED</span>
+              </div>
+              <div class="stat-hero-row">
+                <div>
+                  <p class="stat-number"><span id="caloriesCount" aria-live="polite">0</span><span class="stat-unit">kcal</span></p>
+                  <p class="stat-submetric" id="caloriesLogSummary" aria-live="polite">0 workouts logged today</p>
+                </div>
+                <div class="progress-ring" aria-hidden="true">
+                  <svg viewBox="0 0 56 56">
+                    <circle class="ring-track" cx="28" cy="28" r="22"/>
+                    <circle id="caloriesRingCircle" class="ring-fill ring-calories" cx="28" cy="28" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"/>
+                  </svg>
+                  <span id="caloriesRingText" class="ring-label">0%</span>
+                </div>
+              </div>
+              <div id="caloriesProgress" class="mini-progress progress-calories" role="progressbar" aria-label="Daily calories progress" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0"><span id="caloriesMiniBar"></span></div>
+              <p class="stat-foot"><span id="caloriesGoalPercent">0%</span> of <span id="caloriesGoalValue">500</span> kcal goal</p>
+              <form id="caloriesForm" class="calorie-log-form" novalidate>
+                <div class="calorie-inputs-row">
+                  <input id="calorieActivityInput" type="text" maxlength="50" aria-label="Activity name" placeholder="Activity (e.g. Run)">
+                  <input id="calorieDurationInput" type="number" min="1" max="1440" step="1" aria-label="Duration in minutes" placeholder="Min">
+                  <input id="calorieInput" type="number" min="1" max="20000" step="1" aria-label="Calories burned" placeholder="kcal" required>
+                </div>
+                <button id="saveCalories" type="submit" class="small-action small-action-full">+ Log activity</button>
+              </form>
+              <p id="caloriesError" class="field-error" role="alert" hidden></p>
+              <details id="caloriesLogDetails" class="card-log-details">
+                <summary>Today's log (<span id="caloriesLogCount">0</span>)</summary>
+                <ul id="caloriesLogList" class="card-log-list"></ul>
+              </details>
+            </article>
 
-    <section class="content-grid">
-      <article class="panel">
-        <div class="section-heading">
-          <div><p class="eyebrow">MOVE MORE</p><h2>Workout Timer</h2></div>
-          <span>⏱️</span>
-        </div>
-        <label for="workoutType">Activity</label>
-        <select id="workoutType">
-          <option>Walking</option><option>Running</option><option>Cycling</option>
-          <option>Strength training</option><option>Stretching</option><option>Other</option>
-        </select>
-        <div id="workoutClock" class="timer">00:00:00</div>
-        <div class="button-row">
-          <button id="startWorkout" type="button" class="primary">Start Workout</button>
-          <button id="stopWorkout" type="button" class="secondary" disabled>Finish</button>
-        </div>
-        <p id="workoutMessage" class="message" role="status"></p>
-      </article>
+            <article class="stat-card accent-heart">
+              <div class="stat-topline">
+                <span class="stat-icon icon-purple" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 12 7 12 10 5 14 19 17 12 21 12"/></svg>
+                </span>
+                <span class="stat-label">Heart rate</span>
+                <span id="heartZoneBadge" class="zone-badge zone-idle" aria-live="polite">No reading</span>
+              </div>
+              <p class="stat-number"><span id="heartRate" aria-live="polite">—</span><span class="stat-unit">bpm</span></p>
+              <p class="stat-description" id="heartZoneNote">Log a BPM reading to see your zone.</p>
+              <form id="heartRateForm" class="quick-edit" novalidate>
+                <input id="heartInput" type="number" min="25" max="250" step="1"
+                       aria-label="Heart rate in BPM" placeholder="BPM (e.g. 72)" required>
+                <button id="saveHeartRate" type="submit" class="small-action">Log BPM</button>
+              </form>
+              <p id="heartError" class="field-error" role="alert" hidden></p>
+              <ul id="heartReadingsList" class="card-log-list heart-readings-list" aria-label="Today's heart rate readings"></ul>
+            </article>
+          </div>
 
-      <article class="panel">
-        <div class="section-heading">
-          <div><p class="eyebrow">BUILD CONSISTENCY</p><h2>Daily Checklist</h2></div>
-          <span>✅</span>
-        </div>
-        <div class="activity-list">
-          <label><input type="checkbox" class="daily-activity" value="Morning walk"> Morning walk</label>
-          <label><input type="checkbox" class="daily-activity" value="Stretching"> Stretching</label>
-          <label><input type="checkbox" class="daily-activity" value="Workout"> Workout</label>
-          <label><input type="checkbox" class="daily-activity" value="Drink enough water"> Drink enough water</label>
-          <label><input type="checkbox" class="daily-activity" value="Cool-down"> Cool-down</label>
-        </div>
-        <p id="activityProgress" class="message" role="status">0 of 5 activities completed</p>
-      </article>
-    </section>
+          <div class="overview-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">7-DAY TRENDS</p>
+                  <h3 id="weeklyTrendTitle">Weekly steps</h3>
+                </div>
+                <div class="trend-controls">
+                  <div class="filter-buttons compact-tabs" role="group" aria-label="Weekly trend metric">
+                    <button type="button" class="filter-button active" data-weekly-metric="steps">Steps</button>
+                    <button type="button" class="filter-button" data-weekly-metric="water">Water</button>
+                    <button type="button" class="filter-button" data-weekly-metric="calories">Calories</button>
+                  </div>
+                  <button type="button" class="text-button" data-go="analytics">Details</button>
+                </div>
+              </div>
+              <div id="overviewWeeklyChart" class="bar-chart" aria-label="7-day trend chart"></div>
+              <div class="chart-legend"><span id="weeklyTrendDot" class="legend-dot"></span> <span id="weeklyTrendLegend">Daily steps (last 7 days)</span></div>
+            </article>
 
-    <section class="panel">
-      <div class="section-heading">
-        <div><p class="eyebrow">YOUR EXERCISE LOG</p><h2>Workout History</h2></div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Date</th><th>Activity</th><th>Duration</th></tr></thead>
-          <tbody id="workoutHistory"><tr><td colspan="3">No workouts recorded yet.</td></tr></tbody>
-        </table>
-      </div>
-    </section>
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">DAILY TARGETS</p>
+                  <h3>Goal progress</h3>
+                </div>
+              </div>
+              <div id="goalProgressList" class="goal-progress-list"></div>
+              <button type="button" class="button button-secondary button-full" data-go="habits">
+                Update daily habits
+              </button>
+            </article>
+          </div>
 
-    <section class="panel">
-      <div class="section-heading">
-        <div><p class="eyebrow">DAILY RECORDS</p><h2>Fitness History</h2></div>
-      </div>
-      <div class="history-controls">
-        <div><label for="historyDate">Record date</label><input id="historyDate" type="date"></div>
-        <button id="saveRecord" type="button" class="primary">Save Daily Record</button>
-      </div>
-      <p id="historyMessage" class="message" role="status"></p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Date</th><th>Steps</th><th>Calories</th><th>Water (ml)</th><th>Heart Rate</th></tr></thead>
-          <tbody id="historyTable"><tr><td colspan="5">No records available.</td></tr></tbody>
-        </table>
-      </div>
-    </section>
+          <div class="overview-grid overview-grid-bottom">
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">NEXT UP</p>
+                  <h3>Workout planner</h3>
+                </div>
+                <button type="button" class="text-button" data-go="planner">See all →</button>
+              </div>
+              <div id="overviewUpcoming" class="stack-list"></div>
+            </article>
 
-    <section class="panel analytics-panel">
-      <div class="section-heading analytics-heading">
-        <div>
-          <p class="eyebrow">YOUR ACTIVITY AT A GLANCE</p>
-          <h2>Fitness Analytics</h2>
-          <p class="analytics-subtitle">Review your recorded activity and spot your progress over time.</p>
-        </div>
-        <div class="range-control">
-          <label for="chartRange">Chart period</label>
-          <select id="chartRange">
-            <option value="7">Last 7 days</option>
-            <option value="14">Last 14 days</option>
-            <option value="30">Last 30 days</option>
-          </select>
-        </div>
-      </div>
-      <div class="analytics-grid" aria-live="polite">
-        <article class="analytics-card analytics-blue"><span class="analytics-icon">👟</span><p>Total steps</p><strong id="analyticsTotalSteps">0</strong><small>During selected period</small></article>
-        <article class="analytics-card analytics-purple"><span class="analytics-icon">📊</span><p>Daily step average</p><strong id="analyticsAverageSteps">0</strong><small>Steps per day</small></article>
-        <article class="analytics-card analytics-orange"><span class="analytics-icon">🔥</span><p>Total calories</p><strong id="analyticsTotalCalories">0</strong><small>kcal recorded</small></article>
-        <article class="analytics-card analytics-cyan"><span class="analytics-icon">💧</span><p>Average water</p><strong id="analyticsAverageWater">0 ml</strong><small>Per day</small></article>
-      </div>
-      <p id="analyticsInsight" class="analytics-insight" role="status">Record your daily activity to see insights here.</p>
-      <div class="charts-grid">
-        <article class="chart-card"><h3>Steps</h3><p class="chart-description">Daily steps over time</p><canvas id="stepsChart" height="180"></canvas></article>
-        <article class="chart-card"><h3>Calories</h3><p class="chart-description">Daily calories burned</p><canvas id="caloriesChart" height="180"></canvas></article>
-        <article class="chart-card"><h3>Water Intake</h3><p class="chart-description">Daily water consumption</p><canvas id="waterChart" height="180"></canvas></article>
-        <article class="chart-card"><h3>Heart Rate</h3><p class="chart-description">Recorded heart rate (BPM)</p><canvas id="heartRateChart" height="180"></canvas></article>
-      </div>
-    </section>
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">KEEP IT GOING</p>
+                  <h3>Your latest wins</h3>
+                </div>
+                <button type="button" class="text-button" data-go="achievements">All badges →</button>
+              </div>
+              <div id="overviewAchievements" class="achievement-preview"></div>
+            </article>
+          </div>
 
-    <footer class="footer">
-      Fitness Tracker · Stay active, stay consistent.
-      <p>Values entered manually are estimates, not medical measurements.</p>
-    </footer>
+          <div class="panel quick-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PERSONAL SETTINGS</p>
+                <h3>Your fitness goals</h3>
+              </div>
+            </div>
+            <form id="goalsForm" class="goals-form">
+              <label>Steps per day
+                <input id="goalSteps" type="number" min="1" max="200000" value="8000" required>
+              </label>
+              <label>Water (ml)
+                <input id="goalWater" type="number" min="1" max="10000" value="2500" required>
+              </label>
+              <label>Calories (kcal)
+                <input id="goalCalories" type="number" min="1" max="100000" value="500" required>
+              </label>
+              <button class="button button-primary" type="submit">Save goals</button>
+            </form>
+            <p id="goalsMessage" class="message" role="status"></p>
+          </div>
+
+          <div class="panel quick-panel backup-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PORTABILITY &amp; BACKUP</p>
+                <h3>Export or restore your history</h3>
+              </div>
+            </div>
+            <p class="muted-copy">Download your date-keyed logs as JSON or CSV, or import a JSON backup file at any time.</p>
+            <div class="backup-actions">
+              <button id="exportJsonBtn" class="button button-secondary" type="button">Export JSON</button>
+              <button id="exportCsvBtn" class="button button-secondary" type="button">Export CSV</button>
+              <label class="button button-primary file-upload-btn" for="importBackupInput">Import backup (.json)</label>
+              <input id="importBackupInput" type="file" accept=".json,application/json" hidden>
+            </div>
+            <p id="backupMessage" class="message" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section id="page-analytics" class="page" hidden>
+          <div class="page-intro">
+            <div>
+              <p class="eyebrow">PERFORMANCE INSIGHTS</p>
+              <h2>Your activity &amp; trends.</h2>
+              <p>Spot patterns across steps, hydration, calories, workouts, and habits.</p>
+            </div>
+            <div class="filter-buttons analytics-range-tabs" role="group" aria-label="Analytics time range">
+              <button type="button" class="filter-button active" data-analytics-range="daily">Daily (30d)</button>
+              <button type="button" class="filter-button" data-analytics-range="weekly">Weekly (12w)</button>
+              <button type="button" class="filter-button" data-analytics-range="monthly">Monthly (12m)</button>
+            </div>
+          </div>
+
+          <div class="analytics-kpis" id="analyticsKpis">
+            <article class="kpi-card kpi-emerald">
+              <div class="kpi-head">
+                <span class="kpi-label">Total steps</span>
+                <span class="kpi-dot dot-emerald"></span>
+              </div>
+              <strong id="analyticsSteps">0</strong>
+              <span class="kpi-caption" id="analyticsDistanceSub">0.0 km estimated</span>
+            </article>
+            <article class="kpi-card kpi-blue">
+              <div class="kpi-head">
+                <span class="kpi-label">Total hydration</span>
+                <span class="kpi-dot dot-blue"></span>
+              </div>
+              <strong id="analyticsWaterTotal">0 <small>ml</small></strong>
+              <span class="kpi-caption" id="analyticsWaterAvg">Avg 0 ml / active day</span>
+            </article>
+            <article class="kpi-card kpi-orange">
+              <div class="kpi-head">
+                <span class="kpi-label">Calories burned</span>
+                <span class="kpi-dot dot-orange"></span>
+              </div>
+              <strong id="analyticsCaloriesTotal">0 <small>kcal</small></strong>
+              <span class="kpi-caption" id="analyticsWorkoutsSub">0 workouts · 0 min</span>
+            </article>
+            <article class="kpi-card kpi-purple">
+              <div class="kpi-head">
+                <span class="kpi-label">Habit consistency</span>
+                <span class="kpi-dot dot-purple"></span>
+              </div>
+              <strong id="analyticsHabitRate">0%</strong>
+              <span class="kpi-caption">Completed: <span id="analyticsWorkouts">0</span> · <span id="analyticsMinutes">0 min</span></span>
+            </article>
+          </div>
+
+          <div class="analytics-split">
+            <article class="panel analytics-main-chart" id="analyticsChartPanel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">TREND VISUALIZATION</p>
+                  <h3 id="analyticsChartTitle">Daily steps</h3>
+                  <p class="muted-copy" id="analyticsChartSubtitle">Your recorded activity across the selected range.</p>
+                </div>
+                <div class="trend-controls">
+                  <div class="filter-buttons compact-tabs" role="group" aria-label="Analytics metric">
+                    <button type="button" class="filter-button active" data-analytics-metric="steps">Steps</button>
+                    <button type="button" class="filter-button" data-analytics-metric="water">Water</button>
+                    <button type="button" class="filter-button" data-analytics-metric="calories">Calories</button>
+                  </div>
+                </div>
+              </div>
+              <div class="analytics-summary-strip">
+                <span>Peak: <strong id="analyticsPeakValue">0</strong></span>
+                <span>Average: <strong id="analyticsAvgValue">0</strong></span>
+                <span>Active days: <strong id="analyticsActiveDays">0</strong></span>
+              </div>
+              <div id="analyticsStepsChart" class="bar-chart large-chart"></div>
+              <div id="analyticsChartEmpty" class="analytics-chart-empty" hidden>Record steps, water, or calories to populate this trend chart.</div>
+            </article>
+
+            <article class="panel analytics-breakdown-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">GOAL ATTAINMENT</p>
+                  <h3>Target hit rate</h3>
+                  <p class="muted-copy">Days meeting your configured daily targets.</p>
+                </div>
+              </div>
+              <div id="analyticsGoalBreakdown" class="goal-progress-list"></div>
+            </article>
+          </div>
+
+          <article class="panel analytics-history-panel" id="analyticsHistoryPanel">
+            <div class="panel-heading history-header-row">
+              <div>
+                <p class="eyebrow">ACTIVITY SUMMARY</p>
+                <h3 id="analyticsHistoryTitle">Recorded history</h3>
+                <p class="muted-copy" id="analyticsHistorySubtitle">Showing periods with logged activity.</p>
+              </div>
+              <div class="history-toolbar">
+                <div class="filter-buttons compact-tabs" role="group" aria-label="Filter history rows">
+                  <button type="button" class="filter-button active" data-history-filter="active">Active only</button>
+                  <button type="button" class="filter-button" data-history-filter="all">All periods</button>
+                </div>
+                <button id="analyticsHistoryToggleBtn" type="button" class="button button-secondary button-small" hidden>Show all</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Period</th><th>Steps</th><th>Water</th><th>Calories</th><th>Workouts</th><th>Goals</th></tr></thead>
+                <tbody id="analyticsHistory"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- PLANNER -->
+        <section id="page-planner" class="page" hidden>
+          <div class="page-intro">
+            <div>
+              <p class="eyebrow">MAKE TIME FOR YOURSELF</p>
+              <h2>Plan it. Do it. Repeat.</h2>
+              <p>Schedule sessions, track your exercises, and record completed workouts.</p>
+            </div>
+            <div class="planner-top-actions"><button id="openWeekPlanner" class="button button-secondary" type="button">Plan whole week</button><button id="openPlannerForm" class="button button-primary" type="button">+ Plan workout</button></div>
+          </div>
+
+          <div class="planner-summary">
+            <div><span>Planned sessions</span><strong id="plannedCount">0</strong></div>
+            <div><span>Completed sessions</span><strong id="completedCount">0</strong></div>
+            <div><span>Minutes trained</span><strong id="plannerMinutes">0</strong></div>
+          </div>
+
+          <article id="plannerFormPanel" class="panel form-panel" hidden>
+            <div class="panel-heading">
+              <div><p class="eyebrow">NEW SESSION</p><h3 id="plannerFormTitle">Plan a workout</h3></div>
+              <button id="closePlannerForm" type="button" class="icon-button" aria-label="Close form">×</button>
+            </div>
+            <form id="plannerForm" class="form-grid">
+              <input id="plannerEditId" type="hidden">
+              <label>Workout name
+                <input id="plannerName" type="text" maxlength="80" placeholder="e.g. Upper body strength" required>
+              </label>
+              <label>Workout type
+                <select id="plannerType">
+                  <option>Strength</option><option>Cardio</option><option>Walking</option>
+                  <option>Running</option><option>Cycling</option><option>Yoga</option>
+                  <option>Mobility</option><option>Other</option>
+                </select>
+              </label>
+              <label>Date
+                <input id="plannerDate" type="date" required>
+              </label>
+              <label>Planned duration (minutes)
+                <input id="plannerDuration" type="number" min="1" max="600" value="30" required>
+              </label>
+              <label class="form-span">Exercises / notes
+                <textarea id="plannerNotes" rows="3" maxlength="1000"
+                          placeholder="e.g. Squats 3×10, bench press 3×8"></textarea>
+              </label>
+              <div class="form-actions form-span">
+                <button class="button button-primary" type="submit">Save workout</button>
+                <button id="cancelPlannerForm" class="button button-secondary" type="button">Cancel</button>
+              </div>
+            </form>
+          </article>
+
+          <article id="weekPlannerPanel" class="panel form-panel" hidden>
+            <div class="panel-heading">
+              <div><p class="eyebrow">PLAN AHEAD</p><h3>Build your weekly workout plan</h3><p class="muted-copy">Add a workout for any day. Leave a day blank for rest.</p></div>
+              <button id="closeWeekPlanner" type="button" class="icon-button" aria-label="Close weekly planner">×</button>
+            </div>
+            <form id="weekPlannerForm" class="week-planner-form">
+              <label class="week-start-label">Week starts on
+                <input id="weekStartDate" type="date" required>
+              </label>
+              <div id="weekPlannerDays" class="week-planner-days"></div>
+              <div class="form-actions">
+                <button class="button button-primary" type="submit">Save weekly plan</button>
+                <button id="cancelWeekPlanner" class="button button-secondary" type="button">Cancel</button>
+              </div>
+            </form>
+          </article>
+
+          <div class="planner-toolbar">
+            <div><p class="eyebrow">YOUR SCHEDULE</p><h3>Workout calendar</h3></div>
+            <div class="filter-buttons" role="group" aria-label="Filter workouts">
+              <button class="filter-button active" type="button" data-planner-filter="all">All</button>
+              <button class="filter-button" type="button" data-planner-filter="upcoming">Upcoming</button>
+              <button class="filter-button" type="button" data-planner-filter="completed">Completed</button>
+            </div>
+          </div>
+          <div id="plannerList" class="planner-list"></div>
+
+          <article class="panel timer-panel">
+            <div>
+              <p class="eyebrow">FOCUS MODE</p>
+              <h3>Workout timer</h3>
+              <p>Use the timer while you train. Save the session when you're finished.</p>
+            </div>
+            <div class="timer-display" id="timerDisplay">00:00:00</div>
+            <div class="timer-actions">
+              <button id="startWorkout" class="button button-primary" type="button">Start timer</button>
+              <button id="pauseWorkout" class="button button-secondary" type="button" disabled>Pause</button>
+              <button id="stopWorkout" class="button button-danger" type="button" disabled>Stop &amp; save</button>
+            </div>
+            <p id="workoutMessage" class="message" role="status"></p>
+          </article>
+        </section>
+
+        <!-- HABITS -->
+        <section id="page-habits" class="page" hidden>
+          <div class="page-intro">
+            <div>
+              <p class="eyebrow">SMALL ACTIONS ADD UP</p>
+              <h2>Show up for yourself.</h2>
+              <p>Track your daily basics and build a routine that works for you.</p>
+            </div>
+            <div class="date-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span id="habitsDate"></span>
+            </div>
+          </div>
+
+          <div class="habit-layout">
+            <div class="habit-main">
+              <article class="panel water-panel water-hero-card">
+                <div class="water-visual" aria-hidden="true">
+                  <div class="water-fill-level" id="habitWaterFillVisual"></div>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="38" height="38"><path d="M12 3l6 7a7.5 7.5 0 1 1-12 0z"/></svg>
+                  <span id="habitWaterPercentBadge" class="water-visual-pct">0%</span>
+                </div>
+                <div class="water-content">
+                  <div class="water-content-head">
+                    <div>
+                      <p class="eyebrow">HYDRATION TRACKER</p>
+                      <h3>Stay hydrated today.</h3>
+                    </div>
+                    <span class="hydration-status-pill" id="habitWaterStatusPill">Getting started</span>
+                  </div>
+                  <p><strong id="habitWaterCount" aria-live="polite">0 ml</strong> of <span id="habitWaterGoal">2,500 ml</span> daily goal</p>
+                  <div id="habitWaterProgress" class="wide-progress" role="progressbar" aria-label="Hydration progress" aria-valuemin="0" aria-valuemax="2500" aria-valuenow="0"><span id="habitWaterBar"></span></div>
+                  <form id="habitWaterForm" class="water-custom-entry habit-water-entry" novalidate>
+                    <label for="habitWaterAmount">Custom amount (ml)</label>
+                    <input id="habitWaterAmount" type="number" min="1" max="100000" step="1"
+                           inputmode="numeric" placeholder="Enter any amount">
+                    <div class="water-actions">
+                      <button id="habitAddCustomWater" class="button button-primary" type="submit">Add amount</button>
+                      <button id="habitRemoveCustomWater" class="button button-secondary" type="button">Remove amount</button>
+                      <button id="habitAddWater" class="button button-secondary" type="button">+250 ml</button>
+                      <button id="habitAddWater500" class="button button-secondary" type="button">+500 ml</button>
+                      <button id="habitRemoveWater" class="button button-secondary" type="button">−250 ml</button>
+                    </div>
+                    <p id="habitWaterError" class="field-error" role="alert" hidden></p>
+                  </form>
+                </div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-heading">
+                  <div><p class="eyebrow">DAILY CHECKLIST</p><h3>Your habits</h3></div>
+                  <span class="completion-pill" id="habitCompletion">0 / 5</span>
+                </div>
+                <div id="habitChecklist" class="habit-checklist"></div>
+                <form id="habitAddForm" class="habit-add-row" novalidate>
+                  <input id="newHabitInput" type="text" maxlength="80"
+                         placeholder="Add a habit, e.g. Stretch for 10 minutes">
+                  <button id="addHabitButton" class="button button-primary" type="submit">Add habit</button>
+                </form>
+                <p id="habitMessage" class="message" role="status"></p>
+              </article>
+            </div>
+
+            <div class="habit-side">
+              <article class="panel weight-panel">
+                <div class="panel-heading">
+                  <div><p class="eyebrow">BODY METRICS</p><h3>Body weight</h3></div>
+                  <span class="stat-icon icon-purple" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 10h8"/><path d="M12 10v5"/></svg>
+                  </span>
+                </div>
+                <p class="muted">Record your weight in kilograms. Your entries are dated.</p>
+                <form id="weightForm" class="weight-form">
+                  <label for="bodyWeight">Current weight (kg)</label>
+                  <div class="inline-form">
+                    <input id="bodyWeight" type="number" min="20" max="300" step="0.1"
+                           placeholder="e.g. 72.5" required>
+                    <button class="button button-primary" type="submit">Save</button>
+                  </div>
+                </form>
+                <p id="weightMessage" class="message" role="status"></p>
+                <div class="weight-history" id="weightHistory"></div>
+              </article>
+
+              <article class="panel bmi-panel">
+                <div class="panel-heading">
+                  <div><p class="eyebrow">BODY METRICS</p><h3>BMI calculator</h3></div>
+                  <span class="stat-icon icon-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="12" x2="15" y2="14"/></svg>
+                  </span>
+                </div>
+                <p class="muted">Enter your height and weight to estimate your body mass index (BMI).</p>
+                <form id="bmiForm" class="form-grid bmi-form">
+                  <label for="bmiHeight">Height (cm)
+                    <input id="bmiHeight" type="number" min="80" max="250" step="0.1" placeholder="e.g. 175" required>
+                  </label>
+                  <label for="bmiWeight">Weight (kg)
+                    <input id="bmiWeight" type="number" min="20" max="300" step="0.1" placeholder="e.g. 72.5" required>
+                  </label>
+                  <button class="button button-primary form-span" type="submit">Calculate BMI</button>
+                </form>
+                <div id="bmiResult" class="bmi-result" aria-live="polite">
+                  <span class="bmi-value" id="bmiValue">—</span>
+                  <span><strong id="bmiCategory">Enter your measurements</strong><small id="bmiNote">BMI is a screening measure, not a diagnosis.</small></span>
+                </div>
+                <div class="bmi-scale" aria-hidden="true">
+                  <div class="bmi-scale-track">
+                    <span id="bmiScaleMarker" class="bmi-scale-marker" hidden></span>
+                  </div>
+                  <div class="bmi-scale-labels">
+                    <span>&lt;18.5</span><span>18.5–25</span><span>25–30</span><span>30+</span>
+                  </div>
+                </div>
+                <p id="bmiMessage" class="message" role="status"></p>
+              </article>
+
+              <article class="panel reminder-panel">
+                <div class="panel-heading">
+                  <div><p class="eyebrow">HYDRATION ROUTINE</p><h3>Water reminders</h3></div>
+                  <span class="stat-icon icon-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21h4"/></svg>
+                  </span>
+                </div>
+                <p class="muted">Get a reminder while FitTrack is open. Browser notifications may require permission.</p>
+                <form id="waterReminderForm" class="reminder-form">
+                  <label for="waterReminderInterval">Remind me every (minutes)
+                    <input id="waterReminderInterval" type="number" min="5" max="1440" step="1" value="60" required>
+                  </label>
+                  <label class="reminder-toggle" for="waterReminderEnabled">
+                    <input id="waterReminderEnabled" type="checkbox">
+                    <span>Enable regular water reminders</span>
+                  </label>
+                  <button id="saveWaterReminder" class="button button-primary" type="submit">Save reminder settings</button>
+                  <button id="enableBrowserNotifications" class="button button-secondary" type="button">Allow browser notifications</button>
+                </form>
+                <div id="waterReminderBanner" class="reminder-banner" role="status" aria-live="polite" hidden>
+                  <div><strong>Time for a water break</strong><p id="waterReminderText">Take a moment to drink some water.</p></div>
+                  <button id="dismissWaterReminder" class="icon-button" type="button" aria-label="Dismiss reminder">×</button>
+                </div>
+                <p id="waterReminderMessage" class="message" role="status"></p>
+              </article>
+
+              <article class="panel">
+                <div class="panel-heading">
+                  <div><p class="eyebrow">WEEKLY CONSISTENCY</p><h3>Habit activity</h3></div>
+                </div>
+                <div id="habitWeekChart" class="bar-chart"></div>
+                <p class="muted small-copy">Based on the habits you've checked off each day.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACHIEVEMENTS -->
+        <section id="page-achievements" class="page" hidden>
+          <div class="achievement-hero">
+            <div>
+              <p class="eyebrow">MILESTONES &amp; BADGES</p>
+              <h2>Every win counts.</h2>
+              <p>Earn colorful badges as you build step, hydration, workout, and streak momentum.</p>
+              <div class="achievement-master-progress">
+                <div class="achievement-master-head">
+                  <span>Collection progress</span>
+                  <strong id="achievementMasterLabel">0 / 24 unlocked</strong>
+                </div>
+                <div class="wide-progress"><span id="achievementMasterBar"></span></div>
+              </div>
+            </div>
+            <div class="trophy-art" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="110" height="110"><polygon points="32 8 38 24 55 24 41 34 46 51 32 41 18 51 23 34 9 24 26 24 32 8"/></svg>
+            </div>
+          </div>
+
+          <div class="achievement-summary">
+            <div class="summary-gold"><span class="achievement-big" id="badgesEarned">0</span><span>Badges earned</span></div>
+            <div class="summary-orange"><span class="achievement-big" id="achievementStreak">0</span><span>Day current streak</span></div>
+            <div class="summary-emerald"><span class="achievement-big" id="totalWorkoutWins">0</span><span>Workouts completed</span></div>
+          </div>
+
+          <div class="section-heading achievement-toolbar">
+            <div><p class="eyebrow">YOUR COLLECTION</p><h2>Achievement badges</h2></div>
+            <div class="filter-buttons" role="group" aria-label="Filter badges by category">
+              <button type="button" class="filter-button active" data-achievement-filter="all">All</button>
+              <button type="button" class="filter-button" data-achievement-filter="unlocked">Unlocked</button>
+              <button type="button" class="filter-button" data-achievement-filter="hydration">Hydration</button>
+              <button type="button" class="filter-button" data-achievement-filter="steps">Steps</button>
+              <button type="button" class="filter-button" data-achievement-filter="workouts">Workouts</button>
+              <button type="button" class="filter-button" data-achievement-filter="streaks">Streaks</button>
+            </div>
+          </div>
+          <div id="achievementsGrid" class="achievements-grid"></div>
+        </section>
+
+        <!-- ABOUT / MOTTO & INTENTION -->
+        <section id="page-about" class="page" hidden>
+          <div class="about-hero">
+            <div class="about-hero-copy">
+              <p class="eyebrow">OUR MOTTO &amp; INTENTION</p>
+              <h2>Progress over perfection.</h2>
+              <p>FitTrack is built on a simple belief: lasting health does not come from extreme one-day sprints. It comes from small, repeatable daily choices — taking a few more steps, drinking enough water, moving your body, and showing up even on busy days.</p>
+              <div class="about-motto-quote">
+                <span>“Small daily actions compound into lifelong strength.”</span>
+              </div>
+              <div class="hero-cta-row">
+                <button class="button button-primary" type="button" data-go="overview">Back to Overview</button>
+                <button class="button button-ghost" type="button" data-go="planner">Plan a workout</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">WHY FITTRACK EXISTS</p>
+              <h2>Our core principles</h2>
+            </div>
+          </div>
+
+          <div class="about-principles">
+            <article class="panel about-principle-card principle-emerald">
+              <span class="stat-icon icon-lime" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 16 10 10 14 14 20 8"/></svg>
+              </span>
+              <h3>Consistency over intensity</h3>
+              <p>Streaks, daily goals, and gentle habit checklists encourage steady momentum rather than burnout.</p>
+            </article>
+            <article class="panel about-principle-card principle-blue">
+              <span class="stat-icon icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+              </span>
+              <h3>Clarity without clutter</h3>
+              <p>Every metric—steps, distance, water, calorie activities, and heart-rate zones—is designed to be logged in seconds.</p>
+            </article>
+            <article class="panel about-principle-card principle-purple">
+              <span class="stat-icon icon-purple" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </span>
+              <h3>Your data belongs to you</h3>
+              <p>Everything is saved in date-keyed local storage, works offline as an installable PWA, syncs when signed in, and exports cleanly to JSON or CSV.</p>
+            </article>
+          </div>
+
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">INSIDE THE APP</p>
+              <h2>What FitTrack does</h2>
+            </div>
+          </div>
+
+          <div class="about-features-grid">
+            <article class="panel about-feature-card">
+              <span class="about-badge badge-emerald">Overview</span>
+              <h3>Daily Command Center</h3>
+              <p>Track steps with estimated km/mi distance, water intake with customizable goals, additive workout calorie logs, and timestamped heart-rate readings with Resting, Moderate, Cardio, and Peak zone badges—with Undo and midnight auto-reset.</p>
+            </article>
+            <article class="panel about-feature-card">
+              <span class="about-badge badge-blue">Analytics</span>
+              <h3>Trends &amp; Target Hit Rates</h3>
+              <p>Switch between Daily, Weekly, and Monthly windows across steps, hydration, and calories, monitor your goal hit rates, and review a focused log of your active days.</p>
+            </article>
+            <article class="panel about-feature-card">
+              <span class="about-badge badge-orange">Planner</span>
+              <h3>Workout Schedule &amp; Timer</h3>
+              <p>Plan single sessions or build an entire 7-day routine at once, track planned vs. completed minutes, and run the built-in Focus workout timer.</p>
+            </article>
+            <article class="panel about-feature-card">
+              <span class="about-badge badge-cyan">Habits &amp; Water</span>
+              <h3>Daily Basics &amp; Body Metrics</h3>
+              <p>Keep hydration front and center with visual fill progress and optional reminders, customize your daily habit checklist, track dated body weight, and estimate BMI.</p>
+            </article>
+            <article class="panel about-feature-card">
+              <span class="about-badge badge-amber">Achievements</span>
+              <h3>Milestones &amp; Streaks</h3>
+              <p>Unlock 24 category-coded badges across hydration, steps, workouts, habits, and streaks with live progress bars on every milestone.</p>
+            </article>
+            <article class="panel about-feature-card">
+              <span class="about-badge badge-purple">Portability</span>
+              <h3>Offline PWA &amp; Backups</h3>
+              <p>Install FitTrack on desktop or mobile, switch between Light and Dark themes anytime, and export or restore your full date-keyed history as JSON or CSV.</p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="app-footer">
+          <span>fittrack<span class="brand-dot">.</span></span>
+          <span>Progress over perfection.</span>
+          <span id="footerSaveStatus">Your data belongs to you.</span>
+        </footer>
+      </div>
+    </div>
   </main>
+
+  <div id="profileSettingsModal" class="settings-overlay" hidden>
+    <section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="profileSettingsTitle">
+      <div class="settings-modal-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h2 id="profileSettingsTitle">Profile & settings</h2></div><button id="closeProfileSettings" class="icon-button" type="button" aria-label="Close settings">×</button></div>
+      <form id="profileSettingsForm" class="settings-form">
+        <label for="profileNameInput">Display name<input id="profileNameInput" type="text" minlength="3" maxlength="60" required placeholder="Your name"></label>
+        <div class="emoji-picker-wrap"><span class="settings-label">Choose an avatar icon</span><div id="profileEmojiPicker" class="emoji-picker" role="group" aria-label="Choose avatar icon">
+          <button type="button" data-profile-icon="bolt" title="Energy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polygon points="13 3 5 14 12 14 11 21 19 10 12 10 13 3"/></svg></button>
+          <button type="button" data-profile-icon="star" title="Star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polygon points="12 3 15 9 21 9 16 14 18 20 12 16 6 20 8 14 3 9 9 9 12 3"/></svg></button>
+          <button type="button" data-profile-icon="pulse" title="Pulse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="3 12 7 12 10 5 14 19 17 12 21 12"/></svg></button>
+          <button type="button" data-profile-icon="target" title="Target"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></button>
+          <button type="button" data-profile-icon="initial" title="Initial">A</button>
+        </div></div>
+        <label for="profileEmailDisplay">Email address<input id="profileEmailDisplay" type="email" readonly aria-readonly="true"></label>
+        <div class="settings-divider"></div>
+        <div class="settings-section-title">Appearance</div>
+        <label for="themeModeSelect">Color mode<select id="themeModeSelect"><option value="light">Light</option><option value="dark">Dark</option><option value="custom">Custom accent</option></select></label>
+        <label id="accentColorLabel" for="accentColorInput" hidden>Custom accent color<input id="accentColorInput" type="color" value="#c6f36b"></label>
+        <button class="button button-primary" type="submit">Save profile</button>
+      </form>
+      <div class="settings-divider"></div>
+      <form id="changePasswordForm" class="settings-form">
+        <div class="settings-section-title">Security</div>
+        <label for="newPasswordInput">New password<input id="newPasswordInput" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required></label>
+        <label for="confirmNewPasswordInput">Confirm new password<input id="confirmNewPasswordInput" type="password" minlength="8" autocomplete="new-password" placeholder="Repeat new password" required></label>
+        <button class="button button-secondary" type="submit">Change password</button>
+      </form>
+      <p id="profileSettingsMessage" class="message" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+  <div id="confirmModal" class="settings-overlay" hidden>
+    <section class="settings-modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <div class="settings-modal-heading">
+        <div>
+          <p class="eyebrow">CONFIRM ACTION</p>
+          <h2 id="confirmTitle">Are you sure?</h2>
+        </div>
+        <button id="confirmCloseBtn" class="icon-button" type="button" aria-label="Close confirmation">×</button>
+      </div>
+      <p id="confirmMessage" class="muted-copy"></p>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" class="button button-secondary" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="button button-danger" type="button">Confirm</button>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
